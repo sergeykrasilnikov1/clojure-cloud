@@ -1,0 +1,15 @@
+.cpcache/
+.clj-kondo/.cache/
+.lsp/.cache/
+target/
+classes/
+*.class
+.idea/
+.vscode/
+*.iml
+.DS_Store
+.env
+.env.*
+!.env.example
+*.pem
+*.key
