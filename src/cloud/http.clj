@@ -4,12 +4,14 @@
 
 (defn request
   "Отправляет HTTP-запрос с EDN. Возвращает {:status число :body значение}."
-  [method url body]
+  ([method url body] (request method url body {}))
+  ([method url body {:keys [connect-timeout read-timeout]
+                     :or {connect-timeout 3000 read-timeout 30000}}]
   (let [^HttpURLConnection connection (.openConnection (URL. url))]
     (try
       (.setRequestMethod connection method)
-      (.setConnectTimeout connection 3000)
-      (.setReadTimeout connection 30000)
+      (.setConnectTimeout connection connect-timeout)
+      (.setReadTimeout connection read-timeout)
       (.setRequestProperty connection "Accept" "application/edn")
       (when (some? body)
         (.setDoOutput connection true)
@@ -22,4 +24,4 @@
          :body (when stream
                  (with-open [in stream]
                    (protocol/read-edn (slurp in :encoding "UTF-8"))))})
-      (finally (.disconnect connection)))))
+      (finally (.disconnect connection))))))

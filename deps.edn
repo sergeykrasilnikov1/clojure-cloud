@@ -2,4 +2,5 @@
  :deps {org.clojure/clojure {:mvn/version "1.10.2"}}
  :aliases {:worker {:main-opts ["-m" "cloud.worker"]}
            :client {:main-opts ["-m" "cloud.client"]}
-           :test {:extra-paths ["test"] :main-opts ["-m" "cloud.test-runner"]}}}
+           :test {:extra-paths ["test"] :main-opts ["-m" "cloud.test-runner"]}
+           :docs {:extra-paths ["tools"] :main-opts ["-m" "cloud.docs"]}}}
