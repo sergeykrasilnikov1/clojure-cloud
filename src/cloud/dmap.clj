@@ -9,8 +9,9 @@
 
 (defn dmap
   "Распределённый параллельный map. Делит коллекцию на чанки, отправляет
-   каждый чанк отдельным заданием в группе, отслеживает общий прогресс
-   и возвращает вектор результатов в исходном порядке."
+   каждый чанк отдельным заданием в группе, отслеживает общий прогресс,
+   возвращает вектор результатов в исходном порядке и удаляет записи
+   заданий группы после сбора результатов."
   [f coll & {:keys [chunk-size on-progress timeout-ms dispatcher-url]
              :or {chunk-size 64 timeout-ms 120000}}]
   (let [f-code (remote/remote-code f)
@@ -34,4 +35,8 @@
                                       :timeout-ms timeout-ms
                                       :on-progress on-progress})
         (let [results (mapv remote/await-job handles)]
+          (doseq [h handles]
+            (try
+              (remote/delete-job (:id h) (:dispatcher-url h))
+              (catch Exception _ nil)))
           (vec (apply concat results)))))))

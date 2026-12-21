@@ -81,6 +81,12 @@
 
           :else (do (Thread/sleep 100) (recur)))))))
 
+(defn delete-job
+  "Удаляет запись задания на диспетчере (и через него на worker).
+   Возвращает ответ диспетчера."
+  [id & [url]]
+  (checked-request "DELETE" (str (or url (dispatcher-url)) "/tasks/" id) nil))
+
 (defn call-remote
   "Синхронно выполняет удалённый код с аргументами через submit-async и await-job."
   [code args & opts]

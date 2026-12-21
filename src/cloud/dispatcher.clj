@@ -43,9 +43,10 @@
 (defn- select-worker [state code-id data-id]
   (let [workers (alive-workers state)]
     (when (seq workers)
-      (first (sort-by (fn [w] [(cache-miss w code-id data-id)
-                               (worker-load w)
-                               (:id w)])
+      (first (sort-by (fn [w]
+                        [(+ (worker-load w)
+                            (* 2 (cache-miss w code-id data-id)))
+                         (:id w)])
                       workers)))))
 
 (defn- worker-has? [state worker-id kind id]
