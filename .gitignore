@@ -13,3 +13,5 @@ classes/
 !.env.example
 *.pem
 *.key
+.calva/
+.nrepl-port

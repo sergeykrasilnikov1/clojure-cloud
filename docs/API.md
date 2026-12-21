@@ -1,4 +1,4 @@
-# API worker
+# API проекта
 
 Сгенерировано из docstring функций.
 
@@ -274,3 +274,152 @@ POST /workers используется как регистрация и пери
 ```
 
 Отправляет HTTP-запрос с EDN. Возвращает {:status число :body значение}.
+
+## cloud.dispatcher/-main
+
+```clojure
+([& [port]])
+```
+
+Запускает диспетчер. Аргумент: порт (по умолчанию 8080).
+   Хост берётся из DISPATCHER_HOST или равен 127.0.0.1.
+
+## cloud.dispatcher/start-dispatcher
+
+```clojure
+([host port] [host port _options])
+```
+
+Запускает HTTP-сервер диспетчера. Принимает host и port (0 выбирает свободный порт).
+   Возвращает map с :server, :pool, :state и :port.
+
+## cloud.dispatcher/stop-dispatcher
+
+```clojure
+([dispatcher])
+```
+
+Останавливает HTTP-сервер и пул потоков диспетчера.
+
+## cloud.remote/await-group
+
+```clojure
+([group-id opts])
+```
+
+Ожидает завершения группы заданий, опрашивая GET /groups/:id.
+   Вызывает on-progress на каждом опросе. Возвращает финальный статус
+   группы или бросает исключение при ошибке/таймауте.
+
+## cloud.remote/await-job
+
+```clojure
+([handle])
+```
+
+Ожидает завершения задания по handle от submit-async. Опрашивает
+   GET /tasks/:id, вызывает on-progress и декодирует результат.
+
+## cloud.remote/call-remote
+
+```clojure
+([code args & opts])
+```
+
+Синхронно выполняет удалённый код с аргументами через submit-async и await-job.
+
+## cloud.remote/defremote
+
+```clojure
+([name args & body])
+```
+
+Макрос объявления удалённой функции. Захватывает исходный код тела
+   функции и создаёт def с метаданными :remote-code.
+
+## cloud.remote/dispatcher-url
+
+```clojure
+([])
+```
+
+Возвращает текущий URL диспетчера (из *dispatcher-url* или глобального атома).
+
+## cloud.remote/group-status
+
+```clojure
+([group-id & [url]])
+```
+
+Запрашивает состояние группы заданий GET /groups/:id.
+
+## cloud.remote/job-status
+
+```clojure
+([id & [url]])
+```
+
+Запрашивает состояние задания GET /tasks/:id.
+
+## cloud.remote/make-remote-fn
+
+```clojure
+([name code])
+```
+
+Создаёт вызываемую функцию-обёртку с метаданными :remote-code
+   для удалённого исполнения.
+
+## cloud.remote/remote-code
+
+```clojure
+([f])
+```
+
+Извлекает исходный код удалённой функции из метаданных :remote-code
+   или принимает строку с кодом напрямую.
+
+## cloud.remote/set-dispatcher!
+
+```clojure
+([url])
+```
+
+Устанавливает URL диспетчера по умолчанию для последующих удалённых вызовов.
+
+## cloud.remote/submit-async
+
+```clojure
+([code args & {:keys [encoding id group-id group-size timeout-ms on-progress], :as opts, :or {encoding :edn, timeout-ms 60000}}])
+```
+
+Отправляет задание диспетчеру с :async true. Возвращает handle с :id,
+   :encoding, :dispatcher-url, :timeout-ms и :on-progress.
+   Поддерживает :encoding :java-base64.
+
+## cloud.remote/submit-fn
+
+```clojure
+([f args & opts])
+```
+
+Отправляет асинхронное задание для функции, объявленной через defremote.
+
+## cloud.dmap/dmap
+
+```clojure
+([f coll & {:keys [chunk-size on-progress timeout-ms dispatcher-url], :or {chunk-size 64, timeout-ms 120000}}])
+```
+
+Распределённый параллельный map. Делит коллекцию на чанки, отправляет
+   каждый чанк отдельным заданием в группе, отслеживает общий прогресс
+   и возвращает вектор результатов в исходном порядке.
+
+## cloud.demo/-main
+
+```clojure
+([& [url]])
+```
+
+Демонстрация возможностей: defremote, асинхронный прогресс,
+   Java-объекты и распределённый map.
